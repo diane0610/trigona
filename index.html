@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 영어 단어장 · 플래시카드 복습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F1F4F9; --ink:#14213D; --muted:#5B6478; --card:#fff; --line:#D6DCE8;
+  --hl:#FFD84D; --ok:#17855B; --bad:#C93C3C; --radius:14px;
+  --head:"Bricolage Grotesque","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0F1626;--ink:#EEF1F8;--muted:#9AA5BD;--card:#1A2440;--line:#2C3858;--hl:#FFD84D;--ok:#3CC58C;--bad:#FF7A7A}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 64px}
+h1{font:800 28px/1.2 var(--head);margin:8px 0 4px}
+h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 2px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+nav{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:22px}
+nav button{flex:1;background:none;border:0;padding:12px 4px;font:500 15px var(--body);color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--hl)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+
+/* study */
+.stats{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.stats label{cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.scene{perspective:1200px;margin-bottom:16px}
+.fc{position:relative;height:290px;cursor:pointer;transform-style:preserve-3d;transition:transform .45s}
+.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+.face.back{transform:rotateY(180deg)}
+.big{font:800 30px/1.3 var(--head);word-break:keep-all;overflow-wrap:anywhere}
+.big.ko{font-family:var(--body);font-weight:700;font-size:26px}
+.ex{margin-top:14px;color:var(--muted);font-size:15px;font-style:italic}
+.hint{position:absolute;bottom:10px;font-size:12px;color:var(--muted)}
+.speak{margin-top:12px;background:var(--hl);color:#14213D;border:0;border-radius:999px;padding:6px 14px;font:700 13px var(--body);cursor:pointer}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:var(--radius);padding:14px;font:700 16px var(--body);cursor:pointer}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:var(--radius)}
+.empty p{margin:6px 0 16px;color:var(--muted)}
+.empty .btn{display:inline-block;padding:12px 22px}
+
+/* form */
+form{display:grid;gap:14px}
+label.f{display:grid;gap:6px;font-weight:700;font-size:14px}
+label.f small{font-weight:400;color:var(--muted)}
+input,textarea{font:400 16px var(--body);padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:72px}
+.toast{min-height:22px;font-size:14px;color:var(--ok);font-weight:700}
+
+/* list */
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.tools input{flex:1}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.item .t{flex:1;min-width:0}
+.item b{font-family:var(--head);font-size:17px;overflow-wrap:anywhere}
+.item .m{color:var(--ink)}
+.item .e{color:var(--muted);font-size:13px;font-style:italic}
+.item .lv{font-size:12px;color:var(--muted);margin-top:2px}
+.mini{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer;font:500 13px var(--body);margin-left:4px}
+.mini:hover{color:var(--bad);border-color:var(--bad)}
+.backup{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.backup .btn{padding:8px 14px;font-size:14px;border-width:1px}
+@media (prefers-reduced-motion:reduce){.fc{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>내 영어 <mark>자꾸 까먹는</mark> 표현 노트</h1>
+  <p class="sub">잊어버린 단어와 표현을 적어두고, 카드로 다시 만나요.</p>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="study" aria-selected="true">복습하기</button>
+    <button role="tab" data-tab="add" aria-selected="false">카드 추가</button>
+    <button role="tab" data-tab="list" aria-selected="false">내 카드 <span id="count"></span></button>
+  </nav>
+
+  <!-- 복습 -->
+  <section class="view on" id="study">
+    <div class="stats">
+      <span id="queueInfo"></span>
+      <span>
+        <label><input type="checkbox" id="reverse" style="width:auto"> 한국어 먼저 보기</label>
+        &nbsp;
+        <label><input type="checkbox" id="all" style="width:auto"> 전체 카드 복습</label>
+      </span>
+    </div>
+    <div id="studyArea"></div>
+  </section>
+
+  <!-- 추가 -->
+  <section class="view" id="add">
+    <form id="addForm" autocomplete="off">
+      <label class="f">영어 단어 / 표현
+        <input id="fEn" required placeholder="예: I'm running late">
+      </label>
+      <label class="f">뜻
+        <input id="fKo" required placeholder="예: 나 늦을 것 같아">
+      </label>
+      <label class="f">예문 <small>(선택)</small>
+        <textarea id="fEx" placeholder="예: Sorry, I'm running late. I'll be there in 10 minutes."></textarea>
+      </label>
+      <button class="btn primary" type="submit">카드 저장</button>
+      <div class="toast" id="toast" role="status"></div>
+    </form>
+  </section>
+
+  <!-- 목록 -->
+  <section class="view" id="list">
+    <div class="tools"><input id="search" type="search" placeholder="영어 또는 뜻으로 검색"></div>
+    <div id="items"></div>
+    <div class="backup">
+      <span>브라우저에만 저장돼요. 가끔 백업해 두세요.</span>
+      <button class="btn" id="exportBtn" type="button">백업 파일 받기</button>
+      <button class="btn" id="importBtn" type="button">백업 불러오기</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var KEY = "englishFlashcards.v1";
+  var DAY = 86400000;
+  var INTERVALS = [0, 1, 3, 7, 14, 30]; // 레벨별 복습 간격(일)
+  var cards = load();
+  var queue = [], current = null, flipped = false;
+
+  function load(){
+    try { var d = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(d) ? d : []; }
+    catch(e){ return []; }
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(cards)); } catch(e){ alert("저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요."); }
+  }
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  /* 탭 */
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.dataset.tab); });
+  });
+  function show(tab){
+    document.querySelectorAll("nav button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab === tab); });
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id === tab); });
+    if (tab === "study") buildQueue();
+    if (tab === "list") renderList();
+    if (tab === "add") $("fEn").focus();
+  }
+
+  /* 카드 추가 */
+  $("addForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var en = $("fEn").value.trim(), ko = $("fKo").value.trim(), ex = $("fEx").value.trim();
+    if (!en || !ko) return;
+    cards.unshift({ id: uid(), en: en, ko: ko, ex: ex, level: 0, due: 0, created: Date.now() });
+    save(); updateCount();
+    this.reset();
+    $("toast").textContent = "저장했어요! 계속 추가해 보세요.";
+    setTimeout(function(){ $("toast").textContent = ""; }, 2500);
+    $("fEn").focus();
+  });
+
+  function updateCount(){ $("count").textContent = cards.length ? "(" + cards.length + ")" : ""; }
+
+  /* 복습 */
+  $("reverse").addEventListener("change", function(){ flipped = false; renderStudy(); });
+  $("all").addEventListener("change", buildQueue);
+
+  function buildQueue(){
+    var now = Date.now();
+    var pool = $("all").checked ? cards.slice() : cards.filter(function(c){ return c.due <= now; });
+    pool.sort(function(a,b){ return a.level - b.level || a.due - b.due; });
+    queue = pool;
+    next();
+  }
+  function next(){
+    current = queue.length ? queue[0] : null;
+    flipped = false;
+    renderStudy();
+  }
+  function renderStudy(){
+    var area = $("studyArea"), info = $("queueInfo");
+    if (!cards.length){
+      info.textContent = "";
+      area.innerHTML = '<div class="empty"><b>아직 카드가 없어요</b><p>까먹은 단어나 표현을 먼저 추가해 보세요.</p><button class="btn primary" id="goAdd">첫 카드 만들기</button></div>';
+      $("goAdd").onclick = function(){ show("add"); };
+      return;
+    }
+    if (!current){
+      info.textContent = "오늘 복습할 카드: 0장";
+      area.innerHTML = '<div class="empty"><b>오늘 복습 끝!</b><p>복습할 카드를 모두 마쳤어요. 더 보고 싶다면 "전체 카드 복습"을 켜 보세요.</p></div>';
+      return;
+    }
+    info.textContent = "남은 카드: " + queue.length + "장";
+    var rev = $("reverse").checked;
+    var frontHtml = rev ? '<div class="big ko">' + esc(current.ko) + '</div>' : '<div class="big">' + esc(current.en) + '</div>' + speakBtn();
+    var backHtml = rev
+      ? '<div class="big">' + esc(current.en) + '</div>' + speakBtn() + exHtml()
+      : '<div class="big ko">' + esc(current.ko) + '</div>' + exHtml();
+    area.innerHTML =
+      '<div class="scene"><div class="fc" id="fc" tabindex="0" role="button" aria-label="카드 뒤집기">' +
+        '<div class="face front">' + frontHtml + '<span class="hint">눌러서 뒤집기 (스페이스바)</span></div>' +
+        '<div class="face back">' + backHtml + '</div>' +
+      '</div></div>' +
+      '<div class="actions">' +
+        '<button class="btn bad" id="again" disabled>또 까먹었어요 (←)</button>' +
+        '<button class="btn ok" id="know" disabled>알겠어요 (→)</button>' +
+      '</div>';
+    $("fc").onclick = flip;
+    $("again").onclick = function(){ grade(false); };
+    $("know").onclick = function(){ grade(true); };
+    area.querySelectorAll(".speak").forEach(function(b){
+      b.onclick = function(e){ e.stopPropagation(); speak(current.en); };
+    });
+  }
+  function exHtml(){ return current.ex ? '<div class="ex">' + esc(current.ex) + '</div>' : ""; }
+  function speakBtn(){ return ('speechSynthesis' in window) ? '<button class="speak" type="button">🔊 듣기</button>' : ""; }
+  function flip(){
+    var fc = $("fc"); if (!fc) return;
+    flipped = !fc.classList.contains("flip");
+    fc.classList.toggle("flip", flipped);
+    $("again").disabled = !flipped; $("know").disabled = !flipped;
+  }
+  function speak(text){
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.9;
+      speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  function grade(knew){
+    if (!current || !flipped) return;
+    var c = current;
+    if (knew){ c.level = Math.min(c.level + 1, INTERVALS.length - 1); c.due = Date.now() + INTERVALS[c.level] * DAY; queue.shift(); }
+    else { c.level = 0; c.due = 0; queue.shift(); queue.push(c); if (queue.length > 3){ queue.splice(queue.length - 1, 1); queue.splice(3, 0, c); } } // 몇 장 뒤에 다시 등장
+    save(); next();
+  }
+  document.addEventListener("keydown", function(e){
+    if (!$("study").classList.contains("on")) return;
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== "checkbox") return;
+    if (e.code === "Space"){ e.preventDefault(); flip(); }
+    else if (e.code === "ArrowLeft") grade(false);
+    else if (e.code === "ArrowRight") grade(true);
+  });
+
+  /* 목록 */
+  $("search").addEventListener("input", renderList);
+  function renderList(){
+    var q = $("search").value.trim().toLowerCase();
+    var rows = cards.filter(function(c){ return !q || c.en.toLowerCase().indexOf(q) > -1 || c.ko.toLowerCase().indexOf(q) > -1; });
+    if (!rows.length){
+      $("items").innerHTML = '<div class="empty"><p>' + (cards.length ? "검색 결과가 없어요." : "저장된 카드가 없어요.") + '</p></div>';
+      return;
+    }
+    $("items").innerHTML = rows.map(function(c){
+      return '<div class="item"><div class="t"><b>' + esc(c.en) + '</b><div class="m">' + esc(c.ko) + '</div>' +
+        (c.ex ? '<div class="e">' + esc(c.ex) + '</div>' : '') +
+        '<div class="lv">암기 단계 ' + c.level + ' / ' + (INTERVALS.length - 1) + '</div></div>' +
+        '<div><button class="mini" data-edit="' + c.id + '">수정</button><button class="mini" data-del="' + c.id + '">삭제</button></div></div>';
+    }).join("");
+  }
+  $("items").addEventListener("click", function(e){
+    var del = e.target.getAttribute("data-del"), ed = e.target.getAttribute("data-edit");
+    if (del && confirm("이 카드를 삭제할까요?")){
+      cards = cards.filter(function(c){ return c.id !== del; });
+      save(); updateCount(); renderList();
+    }
+    if (ed){
+      var c = cards.find(function(x){ return x.id === ed; });
+      var en = prompt("영어", c.en); if (en === null) return;
+      var ko = prompt("뜻", c.ko); if (ko === null) return;
+      var ex = prompt("예문 (비워도 돼요)", c.ex || ""); if (ex === null) return;
+      if (en.trim() && ko.trim()){ c.en = en.trim(); c.ko = ko.trim(); c.ex = ex.trim(); save(); renderList(); }
+    }
+  });
+
+  /* 백업 */
+  $("exportBtn").onclick = function(){
+    var blob = new Blob([JSON.stringify(cards, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "english-cards-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+  $("importBtn").onclick = function(){ $("importFile").click(); };
+  $("importFile").addEventListener("change", function(){
+    var f = this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var data = JSON.parse(r.result);
+        if (!Array.isArray(data)) throw new Error();
+        var ids = {}; cards.forEach(function(c){ ids[c.id] = 1; });
+        var added = 0;
+        data.forEach(function(c){
+          if (c && c.en && c.ko && !ids[c.id]){ cards.push({ id: c.id || uid(), en: c.en, ko: c.ko, ex: c.ex || "", level: c.level || 0, due: c.due || 0, created: c.created || Date.now() }); added++; }
+        });
+        save(); updateCount(); renderList();
+        alert(added + "장을 불러왔어요.");
+      } catch(e){ alert("올바른 백업 파일이 아니에요."); }
+    };
+    r.readAsText(f); this.value = "";
+  });
+
+  updateCount();
+  buildQueue();
+})();
+</script>
+</body>
+</html>
